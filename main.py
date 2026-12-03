@@ -3,6 +3,8 @@ import requests
 import os
 import sqlite3
 import re
+from google import genai
+from google.genai import types
 
 app = Flask(__name__)
 
@@ -511,6 +513,38 @@ def home():
 def ui():
     return render_template("index.html")
 import os
+
+
+@app.route("/calorie-check", methods=["POST"])
+def calorie_check():
+    try:
+        image = request.files.get("image")
+
+        if not image:
+            return jsonify({"error": "Please upload a food image."}), 400
+
+        client = genai.Client(
+            api_key=os.environ.get("GEMINI_API_KEY")
+        )
+
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=[
+                "Identify the food in this image. Estimate calories "
+                "for the visible serving. Also estimate protein, "
+                "carbohydrates and fat in grams. Clearly mention "
+                "that all values are approximate.",
+                types.Part.from_bytes(
+                    data=image.read(),
+                    mime_type=image.mimetype
+                )
+            ]
+        )
+
+        return jsonify({"result": response.text})
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
 if __name__ == "__main__":
     app.run(

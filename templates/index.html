@@ -1524,6 +1524,75 @@
       </div>
     </div>
 
+    <!-- AI CALORIE ESTIMATOR -->
+    <section
+      id="ai-calorie-section"
+      style="
+        margin: 40px auto;
+        padding: 30px;
+        max-width: 850px;
+        background: #171717;
+        border: 1px solid #333;
+        border-radius: 18px;
+        color: white;
+        text-align: center;
+      "
+    >
+      <h2>🤖 AI Calorie Estimator</h2>
+
+      <p>Upload a food photo and let AI estimate its nutritional value.</p>
+
+      <input type="file" id="foodPhoto" accept="image/*" />
+
+      <br /><br />
+
+      <button
+        id="analyseFoodBtn"
+        onclick="analyseFood()"
+        style="padding: 12px 25px; border-radius: 10px; cursor: pointer"
+      >
+        Analyse Food
+      </button>
+
+      <div id="foodResult" style="margin-top: 25px"></div>
+    </section>
+    <!-- END AI CALORIE ESTIMATOR -->
+
+    <script>
+async function analyseFood() {
+    const image = document.getElementById("foodPhoto").files[0];
+    const result = document.getElementById("foodResult");
+
+    if (!image) {
+        alert("Please upload a food image first!");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("image", image);
+
+    result.innerText = "🤖 Analysing your food...";
+
+    try {
+        const response = await fetch("/calorie-check", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Analysis failed");
+        }
+
+        result.innerText = data.result;
+
+    } catch (error) {
+        result.innerText = "Error: " + error.message;
+    }
+}
+</script>
+
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
       import {
